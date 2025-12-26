@@ -1,0 +1,68 @@
+﻿@model IEnumerable<FootballChildrenApp.Models.Group>
+@{
+    ViewData["Title"] = "Группы";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Футбольные группы</h1>
+
+            @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
+            {
+                <div class="text-end mb-3">
+                    <a href="@Url.Action("Create", "Groups")" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Создать новую группу
+                    </a>
+                </div>
+            }
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    Пока нет ни одной группы.
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var group in Model)
+                    {
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="card-title mb-0">@group.Name</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text">
+                                        <strong>Возраст:</strong> @group.AgeCategory<br>
+                                        <strong>Количество детей:</strong> @group.Children?.Count ?? 0<br>
+                                        @if (!string.IsNullOrEmpty(group.Description))
+                                        {
+                                            <strong>Описание:</strong> 
+                                            @group.Description
+                                        }
+                                    </p>
+                                </div>
+                                <div class="card-footer">
+                                    <a href="@Url.Action("Index", "Children", new { groupId = group.Id })"
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-people"></i> Дети (@group.Children?.Count ?? 0)
+                                    </a>
+
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
+                                    {
+                                        <a href="@Url.Action("Create", "Children", new { groupId = group.Id })"
+                                           class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-person-plus"></i> Добавить ребенка
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

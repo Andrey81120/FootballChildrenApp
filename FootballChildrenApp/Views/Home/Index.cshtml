@@ -1,0 +1,99 @@
+﻿@model IEnumerable<FootballChildrenApp.Models.Group>
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-4 text-center mb-4">Футбольные группы</h1>
+
+            @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
+            {
+                <div class="text-end mb-3">
+                    <a href="@Url.Action("Create", "Groups")" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> Создать новую группу
+                    </a>
+                </div>
+            }
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    Пока нет ни одной группы.
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var group in Model)
+                    {
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="card-title mb-0">@group.Name</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text">
+                                        <strong>Возраст:</strong> @group.AgeCategory<br>
+                                        <strong>Количество детей:</strong> @group.Children?.Count ?? 0<br>
+                                        <strong>Количество занятий:</strong> @group.Schedules?.Count ?? 0<br>
+                                        @if (!string.IsNullOrEmpty(group.Description))
+                                        {
+                                            <strong>Описание:</strong> 
+                                            @group.Description
+                                        }
+                                    </p>
+                                </div>
+                                <div class="card-footer">
+                                    <a href="@Url.Action("Index", "Children", new { groupId = group.Id })"
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-people"></i> Дети (@group.Children?.Count ?? 0)
+                                    </a>
+                                    <a href="@Url.Action("Index", "Schedules", new { groupId = group.Id })"
+                                       class="btn btn-outline-info btn-sm">
+                                        <i class="bi bi-calendar"></i> Расписание (@group.Schedules?.Count ?? 0)
+                                    </a>
+
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
+                                    {
+                                        <a href="@Url.Action("Create", "Children", new { groupId = group.Id })"
+                                           class="btn btn-outline-success btn-sm">
+                                            <i class="bi bi-person-plus"></i> Добавить ребенка
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="mt-4 text-center">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <p>Вы вошли как: <strong>@User.Identity.Name</strong></p>
+                    <p>
+                        Роль:
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <span class="badge bg-danger">Администратор</span>
+                        }
+                        else if (User.IsInRole("Coach"))
+                        {
+                            <span class="badge bg-warning">Тренер</span>
+                        }
+                        else if (User.IsInRole("Parent"))
+                        {
+                            <span class="badge bg-success">Родитель</span>
+                        }
+                    </p>
+                }
+                else
+                {
+                    <p>Пожалуйста, <a href="/Identity/Account/Login">войдите</a> в систему</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

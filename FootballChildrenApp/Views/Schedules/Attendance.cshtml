@@ -1,0 +1,115 @@
+﻿@model FootballChildrenApp.Models.Schedule
+@{
+    ViewData["Title"] = "Отметка посещаемости";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Отметка посещаемости</h1>
+            <h3>Занятие: @Model.DateTime.ToString("dd.MM.yyyy HH:mm")</h3>
+            <h4>Группа: @Model.Group?.Name</h4>
+            <p>@Model.Description</p>
+
+            <form method="post" action="@Url.Action("UpdateAttendance", "Schedules")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="scheduleId" value="@Model.Id" />
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Ребенок</th>
+                                <th>Присутствовал</th>
+                                <th>Примечание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Group?.Children != null)
+                            {
+                                foreach (var child in Model.Group.Children)
+                                {
+                                    var attendance = Model.Attendances?.FirstOrDefault(a => a.ChildId == child.Id);
+                                    <tr>
+                                        <td>
+                                            @child.LastName @child.FirstName
+                                            <input type="hidden" name="childIds" value="@child.Id" />
+                                        </td>
+                                        <td>
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       name="isPresent_@child.Id"
+                                                       value="true"
+                                                       @(attendance?.IsPresent == true ? "checked" : "")>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <input type="text"
+                                                   class="form-control form-control-sm"
+                                                   name="note_@child.Id"
+                                                   value="@attendance?.Note"
+                                                   placeholder="Причина отсутствия">
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="@Url.Action("Index", new { groupId = Model.GroupId })"
+                       class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Назад к расписанию
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Сохранить посещаемость
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('form').submit(function(e) {
+                e.preventDefault();
+
+                var form = $(this);
+                var formData = form.serialize();
+
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        if (response.success) {
+                            showAlert('Посещаемость сохранена успешно!', 'success');
+                        } else {
+                            showAlert('Ошибка при сохранении!', 'danger');
+                        }
+                    },
+                    error: function() {
+                        showAlert('Ошибка при сохранении!', 'danger');
+                    }
+                });
+            });
+
+            function showAlert(message, type) {
+                var alertHtml = '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert">' +
+                    message +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                    '</div>';
+
+                $('.container').prepend(alertHtml);
+
+                setTimeout(function() {
+                    $('.alert').alert('close');
+                }, 3000);
+            }
+        });
+    </script>
+}
