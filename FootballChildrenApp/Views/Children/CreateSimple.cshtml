@@ -1,0 +1,49 @@
+﻿@model FootballChildrenApp.Models.Child
+@{
+    ViewData["Title"] = "Добавить ребенка (тест)";
+}
+
+<h2>Добавить ребенка - ТЕСТОВАЯ ФОРМА</h2>
+
+<form method="post" action="/Children/Create">
+    @Html.AntiForgeryToken()
+
+    <div>
+        <label>GroupId (число):</label>
+        <input type="number" name="GroupId" value="@ViewBag.GroupId" required />
+    </div>
+
+    <div>
+        <label>Имя:</label>
+        <input type="text" name="FirstName" required />
+    </div>
+
+    <div>
+        <label>Фамилия:</label>
+        <input type="text" name="LastName" required />
+    </div>
+
+    <div>
+        <label>Дата рождения:</label>
+        <input type="date" name="BirthDate" required />
+    </div>
+
+    <div>
+        <label>Телефон родителя:</label>
+        <input type="tel" name="ParentPhone" />
+    </div>
+
+    <div>
+        <label>Email родителя:</label>
+        <input type="email" name="ParentEmail" />
+    </div>
+
+    <button type="submit">Добавить</button>
+</form>
+
+<div style="margin-top: 20px; padding: 10px; background: #f0f0f0;">
+    <h3>Отладка:</h3>
+    <p>GroupId из ViewBag: @ViewBag.GroupId</p>
+    <p>GroupName из ViewBag: @ViewBag.GroupName</p>
+    <p>Группы: @(ViewBag.Groups?.Count ?? 0)</p>
+</div>

@@ -36,7 +36,11 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("ParentOrHigher", policy => policy.RequireRole("Parent", "Coach", "Admin"));
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(
+        _ => "Это поле обязательно для заполнения.");
+});
 builder.Services.AddRazorPages();
 
 var app = builder.Build();

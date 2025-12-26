@@ -20,7 +20,13 @@ namespace FootballChildrenApp.Controllers
         [Authorize]
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Groups.ToListAsync());
+            // Включаем загрузку детей и расписаний для каждой группы
+            var groups = await _context.Groups
+                .Include(g => g.Children)      // Загружаем детей
+                .Include(g => g.Schedules)     // Загружаем расписания
+                .ToListAsync();
+
+            return View(groups);
         }
 
         // GET: Groups/Details/5 - доступно всем авторизованным
@@ -44,120 +50,136 @@ namespace FootballChildrenApp.Controllers
             return View(group);
         }
 
-        // GET: Groups/Create - только админ и тренер
-        [Authorize(Roles = "Admin,Coach")]
         public IActionResult Create()
         {
-            return View();
+            if (User.IsInRole("Admin") || User.IsInRole("Coach"))
+            {
+                return View();
+            }
+            return RedirectToAction("Index");
         }
 
-        // POST: Groups/Create - только админ и тренер
+        // POST: Groups/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin,Coach")]
-        public async Task<IActionResult> Create(Group group) // Убрали [Bind] для простоты
+        public async Task<IActionResult> Create(Group group)
         {
-            if (ModelState.IsValid)
+            if (User.IsInRole("Admin") || User.IsInRole("Coach"))
             {
-                try
+                if (ModelState.IsValid)
                 {
-                    _context.Add(group);
-                    await _context.SaveChangesAsync();
-                    TempData["SuccessMessage"] = "Группа успешно создана!";
-                    return RedirectToAction(nameof(Index));
+                    try
+                    {
+                        _context.Add(group);
+                        await _context.SaveChangesAsync();
+                        TempData["SuccessMessage"] = "Группа успешно создана!";
+                        return RedirectToAction(nameof(Index));
+                    }
+                    catch (Exception ex)
+                    {
+                        ModelState.AddModelError("", $"Ошибка при создании группы: {ex.Message}");
+                    }
                 }
-                catch (Exception ex)
-                {
-                    ModelState.AddModelError("", $"Ошибка при создании группы: {ex.Message}");
-                }
+                return View(group);
             }
-
-            // Если что-то пошло не так, возвращаем на форму
-            return View(group);
+            return RedirectToAction("Index");
         }
 
-        // GET: Groups/Edit/5 - только админ и тренер
-        [Authorize(Roles = "Admin,Coach")]
+        // GET: Groups/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
+            if (User.IsInRole("Admin") || User.IsInRole("Coach"))
             {
-                return NotFound();
-            }
+                if (id == null)
+                {
+                    return NotFound();
+                }
 
-            var group = await _context.Groups.FindAsync(id);
-            if (group == null)
-            {
-                return NotFound();
+                var group = await _context.Groups.FindAsync(id);
+                if (group == null)
+                {
+                    return NotFound();
+                }
+                return View(group);
             }
-            return View(group);
+            return RedirectToAction("Index");
         }
 
-        // POST: Groups/Edit/5 - только админ и тренер
+        // POST: Groups/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin,Coach")]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,AgeCategory,Description")] Group group)
+        public async Task<IActionResult> Edit(int id, Group group)
         {
-            if (id != group.Id)
+            if (User.IsInRole("Admin") || User.IsInRole("Coach"))
             {
-                return NotFound();
-            }
+                if (id != group.Id)
+                {
+                    return NotFound();
+                }
 
-            if (ModelState.IsValid)
-            {
-                try
+                if (ModelState.IsValid)
                 {
-                    _context.Update(group);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!GroupExists(group.Id))
+                    try
                     {
-                        return NotFound();
+                        _context.Update(group);
+                        await _context.SaveChangesAsync();
+                        TempData["SuccessMessage"] = "Группа успешно обновлена!";
+                        return RedirectToAction(nameof(Index));
                     }
-                    else
+                    catch (DbUpdateConcurrencyException)
                     {
-                        throw;
+                        if (!GroupExists(group.Id))
+                        {
+                            return NotFound();
+                        }
+                        else
+                        {
+                            throw;
+                        }
                     }
                 }
-                return RedirectToAction(nameof(Index));
+                return View(group);
             }
-            return View(group);
+            return RedirectToAction("Index");
         }
 
-        // GET: Groups/Delete/5 - только админ
-        [Authorize(Roles = "Admin")]
+        // GET: Groups/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
-            if (id == null)
+            if (User.IsInRole("Admin"))
             {
-                return NotFound();
+                if (id == null)
+                {
+                    return NotFound();
+                }
+
+                var group = await _context.Groups
+                    .FirstOrDefaultAsync(m => m.Id == id);
+
+                if (group == null)
+                {
+                    return NotFound();
+                }
+
+                return View(group);
             }
-
-            var group = await _context.Groups
-                .FirstOrDefaultAsync(m => m.Id == id);
-
-            if (group == null)
-            {
-                return NotFound();
-            }
-
-            return View(group);
+            return RedirectToAction("Index");
         }
 
-        // POST: Groups/Delete/5 - только админ
+        // POST: Groups/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var group = await _context.Groups.FindAsync(id);
-            if (group != null)
+            if (User.IsInRole("Admin"))
             {
-                _context.Groups.Remove(group);
-                await _context.SaveChangesAsync();
+                var group = await _context.Groups.FindAsync(id);
+                if (group != null)
+                {
+                    _context.Groups.Remove(group);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = "Группа успешно удалена!";
+                }
             }
             return RedirectToAction(nameof(Index));
         }

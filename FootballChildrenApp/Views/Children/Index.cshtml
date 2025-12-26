@@ -1,7 +1,7 @@
 ﻿@model IEnumerable<FootballChildrenApp.Models.Child>
 @{
     ViewData["Title"] = "Дети";
-    var groupId = ViewContext.RouteData.Values["groupId"]?.ToString();
+    var groupId = ViewBag.GroupId as int?;
     var groupName = ViewBag.GroupName as string;
 }
 
@@ -11,13 +11,17 @@
             <h1 class="mb-4">Дети @groupName</h1>
 
             <div class="d-flex justify-content-between mb-3">
-                <a href="@Url.Action("Index", "Groups")" class="btn btn-outline-secondary">
+                <a href="/Groups" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left"></i> Назад к группам
+                </a>
+
+                <a href="/Children/CreateSimple?groupId=@groupId" class="btn btn-warning">
+                    <i class="bi bi-bug"></i> Тестовая форма
                 </a>
 
                 @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
                 {
-                    <a href="@Url.Action("Create", "Children", new { groupId = groupId })" class="btn btn-success">
+                    <a href="/Children/Create?groupId=@groupId" class="btn btn-success">
                         <i class="bi bi-plus-circle"></i> Добавить ребенка
                     </a>
                 }
@@ -40,6 +44,10 @@
                                 <th>Возраст</th>
                                 <th>Телефон родителя</th>
                                 <th>Email родителя</th>
+                                @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
+                                {
+                                    <th>Действия</th>
+                                }
                             </tr>
                         </thead>
                         <tbody>
@@ -51,6 +59,19 @@
                                     <td>@((DateTime.Now.Year - item.BirthDate.Year)) лет</td>
                                     <td>@item.ParentPhone</td>
                                     <td>@item.ParentEmail</td>
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
+                                    {
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="/Children/Edit/@item.Id" class="btn btn-warning">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a href="/Children/Delete/@item.Id" class="btn btn-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    }
                                 </tr>
                             }
                         </tbody>

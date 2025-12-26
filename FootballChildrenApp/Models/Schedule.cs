@@ -24,12 +24,13 @@ namespace FootballChildrenApp.Models
 
         // Связь с группой
         [Display(Name = "Группа")]
+        [Range(1, int.MaxValue, ErrorMessage = "Выберите группу")] // Используем Range вместо Required
         public int GroupId { get; set; }
 
         [ForeignKey("GroupId")]
         public Group Group { get; set; }
 
-        // Связь с посещаемостью (ДОБАВИЛИ ЭТО!)
+        // Связь с посещаемостью
         public ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();
     }
 }

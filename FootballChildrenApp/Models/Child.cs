@@ -30,14 +30,14 @@ namespace FootballChildrenApp.Models
         [EmailAddress(ErrorMessage = "Неверный формат email")]
         public string ParentEmail { get; set; }
 
-        // Связь с группой
+        // Связь с группой - ДОБАВЬТЕ [Required]
         [Display(Name = "Группа")]
         public int GroupId { get; set; }
 
         [ForeignKey("GroupId")]
         public Group Group { get; set; }
 
-        // Связь с посещаемостью (ДОБАВИЛИ ЭТО!)
+        // Связь с посещаемостью
         public ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();
 
         // Вычисляемое свойство для полного имени

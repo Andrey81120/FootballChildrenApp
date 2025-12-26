@@ -1,0 +1,48 @@
+﻿@model FootballChildrenApp.Models.Schedule
+@{
+    ViewData["Title"] = "Удалить занятие";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <h1 class="mb-4">Удалить занятие</h1>
+
+            <div class="alert alert-danger">
+                <h5>Вы уверены, что хотите удалить это занятие?</h5>
+                <p>Это действие необратимо. Все данные о посещаемости этого занятия также будут удалены.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Группа:</dt>
+                        <dd class="col-sm-8">@Model.Group?.Name</dd>
+
+                        <dt class="col-sm-4">Дата и время:</dt>
+                        <dd class="col-sm-8">@Model.DateTime.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-4">Продолжительность:</dt>
+                        <dd class="col-sm-8">@Model.Duration минут</dd>
+
+                        <dt class="col-sm-4">Описание:</dt>
+                        <dd class="col-sm-8">@Model.Description</dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index", "Schedules", new { groupId = Model.GroupId })" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Назад
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

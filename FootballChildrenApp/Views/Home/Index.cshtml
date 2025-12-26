@@ -11,7 +11,7 @@
             @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
             {
                 <div class="text-end mb-3">
-                    <a href="@Url.Action("Create", "Groups")" class="btn btn-success">
+                    <a href="/Groups/Create" class="btn btn-success">
                         <i class="bi bi-plus-circle"></i> Создать новую группу
                     </a>
                 </div>
@@ -36,8 +36,26 @@
                                 <div class="card-body">
                                     <p class="card-text">
                                         <strong>Возраст:</strong> @group.AgeCategory<br>
-                                        <strong>Количество детей:</strong> @group.Children?.Count ?? 0<br>
-                                        <strong>Количество занятий:</strong> @group.Schedules?.Count ?? 0<br>
+                                        <strong>Количество детей:</strong>
+                                        @if (group.Children != null)
+                                        {
+                                            <span>@group.Children.Count</span>
+                                        }
+                                        else
+                                        {
+                                            <span>0</span>
+                                        }
+                                        <br>
+                                        <strong>Количество занятий:</strong>
+                                        @if (group.Schedules != null)
+                                        {
+                                            <span>@group.Schedules.Count</span>
+                                        }
+                                        else
+                                        {
+                                            <span>0</span>
+                                        }
+                                        <br>
                                         @if (!string.IsNullOrEmpty(group.Description))
                                         {
                                             <strong>Описание:</strong> 
@@ -46,20 +64,26 @@
                                     </p>
                                 </div>
                                 <div class="card-footer">
-                                    <a href="@Url.Action("Index", "Children", new { groupId = group.Id })"
+                                    <a href="/Children?groupId=@group.Id"
                                        class="btn btn-outline-primary btn-sm">
-                                        <i class="bi bi-people"></i> Дети (@group.Children?.Count ?? 0)
+                                        <i class="bi bi-people"></i> Дети
+                                        (@(group.Children?.Count ?? 0))
                                     </a>
-                                    <a href="@Url.Action("Index", "Schedules", new { groupId = group.Id })"
+                                    <a href="/Schedules?groupId=@group.Id"
                                        class="btn btn-outline-info btn-sm">
-                                        <i class="bi bi-calendar"></i> Расписание (@group.Schedules?.Count ?? 0)
+                                        <i class="bi bi-calendar"></i> Расписание
+                                        (@(group.Schedules?.Count ?? 0))
                                     </a>
 
                                     @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
                                     {
-                                        <a href="@Url.Action("Create", "Children", new { groupId = group.Id })"
+                                        <a href="/Children/Create?groupId=@group.Id"
                                            class="btn btn-outline-success btn-sm">
                                             <i class="bi bi-person-plus"></i> Добавить ребенка
+                                        </a>
+                                        <a href="/Schedules/Create?groupId=@group.Id"
+                                           class="btn btn-outline-secondary btn-sm">
+                                            <i class="bi bi-plus-circle"></i> Добавить занятие
                                         </a>
                                     }
                                 </div>

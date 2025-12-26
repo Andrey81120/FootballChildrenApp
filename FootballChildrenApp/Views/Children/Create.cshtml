@@ -1,7 +1,6 @@
 ﻿@model FootballChildrenApp.Models.Child
 @{
     ViewData["Title"] = "Добавить ребенка";
-    var groupId = Context.Request.Query["groupId"].ToString();
 }
 
 <div class="container mt-5">
@@ -9,20 +8,49 @@
         <div class="col-md-6 offset-md-3">
             <h1 class="mb-4">Добавить ребенка</h1>
 
-            <!-- Отображение ошибок валидации -->
-            @if (!ViewData.ModelState.IsValid)
+            <!-- Отображение сообщений -->
+            @if (TempData["ErrorMessage"] != null)
             {
                 <div class="alert alert-danger">
-                    <div asp-validation-summary="All" class="text-danger"></div>
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
                 </div>
             }
 
             <div class="card">
                 <div class="card-body">
+                    <!-- Используем теги-хелперы ASP.NET Core -->
                     <form asp-action="Create" method="post">
-                        <!-- Скрытое поле для GroupId -->
-                        <input type="hidden" asp-for="GroupId" value="@groupId" />
+                        @Html.AntiForgeryToken()
 
+                        <!-- Поле GroupId -->
+                        <div class="form-group mb-3">
+                            <label asp-for="GroupId" class="form-label">Группа *</label>
+
+                            @if (ViewBag.GroupId != null)
+                            {
+                                <!-- Если GroupId передан в ViewBag, показываем как скрытое поле -->
+                                <input type="hidden" asp-for="GroupId" value="@ViewBag.GroupId" />
+                                <input type="text" class="form-control" value="@ViewBag.GroupName" readonly />
+                                <span asp-validation-for="GroupId" class="text-danger"></span>
+                            }
+                            else
+                            {
+                                <!-- Иначе показываем выпадающий список -->
+                                <select asp-for="GroupId" class="form-control" asp-items="ViewBag.Groups">
+                                    <option value="">Выберите группу</option>
+                                </select>
+                                <span asp-validation-for="GroupId" class="text-danger"></span>
+                            }
+                        </div>
+
+                        <!-- Поля имени и фамилии -->
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -40,12 +68,14 @@
                             </div>
                         </div>
 
+                        <!-- Дата рождения -->
                         <div class="form-group mb-3">
                             <label asp-for="BirthDate" class="form-label">Дата рождения *</label>
                             <input asp-for="BirthDate" type="date" class="form-control" />
                             <span asp-validation-for="BirthDate" class="text-danger"></span>
                         </div>
 
+                        <!-- Контактные данные -->
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -63,10 +93,20 @@
                             </div>
                         </div>
 
+                        <!-- Кнопки -->
                         <div class="d-flex justify-content-between">
-                            <a href="@Url.Action("Index", "Children", new { groupId = groupId })" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-left"></i> Назад
-                            </a>
+                            @if (ViewBag.GroupId != null)
+                            {
+                                <a asp-action="Index" asp-route-groupId="@ViewBag.GroupId" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Назад к детям
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="Index" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Назад к детям
+                                </a>
+                            }
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-check-circle"></i> Добавить
                             </button>
@@ -82,4 +122,19 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+    <script>
+        $(document).ready(function() {
+            // Устанавливаем максимальную дату - сегодня
+            var today = new Date().toISOString().split('T')[0];
+            $('#BirthDate').attr('max', today);
+
+            // Отладка формы
+            $('form').submit(function() {
+                console.log('GroupId:', $('#GroupId').val());
+                console.log('FirstName:', $('#FirstName').val());
+                console.log('LastName:', $('#LastName').val());
+                console.log('BirthDate:', $('#BirthDate').val());
+            });
+        });
+    </script>
 }

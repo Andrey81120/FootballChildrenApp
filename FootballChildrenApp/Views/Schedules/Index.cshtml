@@ -11,7 +11,7 @@
             <h1 class="mb-4">Расписание @groupName</h1>
 
             <div class="d-flex justify-content-between mb-3">
-                <a href="@Url.Action("Index", "Groups")" class="btn btn-outline-secondary">
+                <a href="/Groups" class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left"></i> Назад к группам
                 </a>
 
@@ -53,15 +53,24 @@
                                     <td>
                                         @if (User.IsInRole("Admin") || User.IsInRole("Coach"))
                                         {
-                                            <a href="@Url.Action("Attendance", new { id = item.Id })"
-                                               class="btn btn-sm btn-warning">
-                                                <i class="bi bi-clipboard-check"></i> Отметить посещаемость
-                                            </a>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="@Url.Action("Attendance", new { id = item.Id })"
+                                                   class="btn btn-warning" title="Отметить посещаемость">
+                                                    <i class="bi bi-clipboard-check"></i>
+                                                </a>
+                                                <a href="@Url.Action("Edit", new { id = item.Id })"
+                                                   class="btn btn-secondary" title="Редактировать">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <a href="@Url.Action("Delete", new { id = item.Id })"
+                                                   class="btn btn-danger" title="Удалить">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
                                         }
-                                        <!-- Добавляем ссылку для просмотра посещаемости для всех авторизованных -->
                                         <a href="@Url.Action("ViewAttendance", new { id = item.Id })"
-                                           class="btn btn-sm btn-info">
-                                            <i class="bi bi-eye"></i> Посмотреть посещаемость
+                                           class="btn btn-sm btn-info" title="Посмотреть посещаемость">
+                                            <i class="bi bi-eye"></i>
                                         </a>
                                     </td>
                                 </tr>

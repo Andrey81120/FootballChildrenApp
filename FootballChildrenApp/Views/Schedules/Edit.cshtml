@@ -1,0 +1,75 @@
+﻿@model FootballChildrenApp.Models.Schedule
+@{
+    ViewData["Title"] = "Редактировать занятие";
+    var groups = ViewData["Groups"] as IEnumerable<FootballChildrenApp.Models.Group>;
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <h1 class="mb-4">Редактировать занятие</h1>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <div asp-validation-summary="All" class="text-danger"></div>
+                </div>
+            }
+
+            <div class="card">
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="form-group mb-3">
+                            <label asp-for="GroupId" class="form-label">Группа *</label>
+                            <select asp-for="GroupId" class="form-control">
+                                <option value="">Выберите группу</option>
+                                @foreach (var group in groups)
+                                {
+                                    <option value="@group.Id" selected="@(Model.GroupId == group.Id)">
+                                        @group.Name (@group.AgeCategory)
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="GroupId" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="DateTime" class="form-label">Дата и время *</label>
+                            <input asp-for="DateTime" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="DateTime" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Duration" class="form-label">Продолжительность (минуты) *</label>
+                            <input asp-for="Duration" type="number" class="form-control" min="30" max="180" />
+                            <span asp-validation-for="Duration" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Description" class="form-label">Описание занятия</label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("Index", "Schedules", new { groupId = Model.GroupId })" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Назад
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Сохранить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

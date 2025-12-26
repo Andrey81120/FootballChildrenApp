@@ -21,7 +21,8 @@ namespace FootballChildrenApp.Controllers
         public async Task<IActionResult> Index()
         {
             var groups = await _context.Groups
-                .Include(g => g.Children)
+                .Include(g => g.Children)      // Загружаем детей
+                .Include(g => g.Schedules)     // Загружаем расписания
                 .ToListAsync();
 
             return View(groups);

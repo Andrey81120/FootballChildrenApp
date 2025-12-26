@@ -1,0 +1,45 @@
+﻿@model FootballChildrenApp.Models.Group
+@{
+    ViewData["Title"] = "Удалить группу";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <h1 class="mb-4">Удалить группу</h1>
+
+            <div class="alert alert-danger">
+                <h5>Вы уверены, что хотите удалить эту группу?</h5>
+                <p>Это действие необратимо. Все дети и занятия этой группы также будут удалены.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Название:</dt>
+                        <dd class="col-sm-8">@Model.Name</dd>
+
+                        <dt class="col-sm-4">Возрастная категория:</dt>
+                        <dd class="col-sm-8">@Model.AgeCategory</dd>
+
+                        <dt class="col-sm-4">Описание:</dt>
+                        <dd class="col-sm-8">@Model.Description</dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="d-flex justify-content-between">
+                            <a href="/Groups" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Назад
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

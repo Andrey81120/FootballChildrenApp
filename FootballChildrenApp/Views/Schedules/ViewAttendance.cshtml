@@ -1,29 +1,60 @@
 ﻿@model FootballChildrenApp.Models.Schedule
 @{
-    ViewData["Title"] = "Посещаемость занятия";
+    ViewData["Title"] = "Просмотр посещаемости";
 }
 
 <div class="container mt-5">
     <div class="row">
         <div class="col-12">
-            <h1 class="mb-4">Посещаемость занятия</h1>
-            <h3>@Model.DateTime.ToString("dd.MM.yyyy HH:mm")</h3>
-            <h4>Группа: @Model.Group?.Name</h4>
-            <p>@Model.Description</p>
+            <h1 class="mb-4">Просмотр посещаемости</h1>
 
-            <div class="table-responsive">
-                <table class="table table-striped table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Ребенок</th>
-                            <th>Присутствовал</th>
-                            <th>Примечание</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model.Attendances != null && Model.Attendances.Any())
+            <!-- Отображение сообщений -->
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Информация о занятии</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Группа:</dt>
+                        <dd class="col-sm-9">@Model.Group?.Name</dd>
+
+                        <dt class="col-sm-3">Дата и время:</dt>
+                        <dd class="col-sm-9">@Model.DateTime.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-3">Продолжительность:</dt>
+                        <dd class="col-sm-9">@Model.Duration минут</dd>
+
+                        @if (!string.IsNullOrEmpty(Model.Description))
                         {
-                            foreach (var attendance in Model.Attendances)
+                            <dt class="col-sm-3">Описание:</dt>
+                            <dd class="col-sm-9">@Model.Description</dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+
+            <h3 class="mb-3">Посещаемость</h3>
+
+            @if (Model.Attendances != null && Model.Attendances.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Ребенок</th>
+                                <th>Присутствовал</th>
+                                <th>Примечание</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var attendance in Model.Attendances.OrderBy(a => a.Child?.LastName))
                             {
                                 <tr>
                                     <td>@attendance.Child?.LastName @attendance.Child?.FirstName</td>
@@ -40,18 +71,48 @@
                                     <td>@attendance.Note</td>
                                 </tr>
                             }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="3" class="text-center">Посещаемость еще не отмечена</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+                        </tbody>
+                    </table>
+                </div>
 
-            <div class="mt-4">
+                <!-- Статистика -->
+                <div class="card mt-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Статистика посещаемости</h5>
+                    </div>
+                    <div class="card-body">
+                        @{
+                            var total = Model.Attendances.Count();
+                            var present = Model.Attendances.Count(a => a.IsPresent);
+                            var absent = total - present;
+                            var percentage = total > 0 ? (present * 100 / total) : 0;
+                        }
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Всего детей:</strong> @total</p>
+                                <p><strong>Присутствовало:</strong> @present</p>
+                                <p><strong>Отсутствовало:</strong> @absent</p>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="progress" style="height: 30px;">
+                                    <div class="progress-bar bg-success" style="width: @percentage%">
+                                        @percentage%
+                                    </div>
+                                </div>
+                                <p class="text-center mt-2">Процент посещаемости</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    Посещаемость еще не отмечена для этого занятия.
+                </div>
+            }
+
+            <div class="d-flex justify-content-between mt-4">
                 <a href="@Url.Action("Index", new { groupId = Model.GroupId })"
                    class="btn btn-outline-secondary">
                     <i class="bi bi-arrow-left"></i> Назад к расписанию
